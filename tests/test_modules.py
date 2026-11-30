@@ -117,6 +117,10 @@ class TestDentaDetect(unittest.TestCase):
         model = build_model()
         self.assertIsNotNone(model)
 
+    @unittest.skipUnless(
+        Path("runs/dentadetect/pretrained/checkpoint_best_ema.pth").exists(),
+        "DentaDetect checkpoint absent — skip in CI",
+    )
     def test_predict_contract(self):
         from dentadetect.pipeline import predict, DetectResult
         img = np.zeros((64, 64, 3), dtype=np.uint8)
