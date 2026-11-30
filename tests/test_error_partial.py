@@ -88,8 +88,10 @@ class TestPipelineResultIsolation(unittest.TestCase):
         p = DentaiaPipeline()
         r1 = p.run(_make_image(), include_depth=False)
         r2 = p.run(_make_image(), include_depth=False)
+        r2_count_before = len(r2.tooth_instances)
         r1.tooth_instances.append({"fake": True})
-        self.assertEqual(len(r2.tooth_instances), 0)
+        self.assertEqual(len(r2.tooth_instances), r2_count_before,
+                         "Appending to r1.tooth_instances must not affect r2")
 
 
 if __name__ == "__main__":

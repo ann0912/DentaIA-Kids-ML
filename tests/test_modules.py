@@ -108,6 +108,10 @@ class TestDentaDetect(unittest.TestCase):
         self.assertIn(1, CLASS_NAMES)
         self.assertEqual(CLASS_NAMES[1], "caries")
 
+    @unittest.skipUnless(
+        Path("runs/dentadetect/pretrained/checkpoint_best_ema.pth").exists(),
+        "DentaDetect checkpoint absent — skip in CI",
+    )
     def test_build_model_loads(self):
         from dentadetect.model import build_model
         model = build_model()
@@ -236,6 +240,10 @@ class TestDentaDepth(unittest.TestCase):
         from dentadepth.estimator import BLOCKED_REASON
         self.assertIn("Depth Anything", BLOCKED_REASON)
 
+    @unittest.skipUnless(
+        Path("weights/depth_anything_v2_small").exists(),
+        "DentaDepth weights absent — skip in CI",
+    )
     def test_inference_contract(self):
         from dentadepth.estimator import estimate_depth
         import warnings; warnings.filterwarnings("ignore")

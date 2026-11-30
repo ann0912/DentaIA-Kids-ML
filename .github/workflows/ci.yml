@@ -47,7 +47,8 @@ jobs:
       - name: Run test suite
         run: python -B -m unittest discover -s tests -v
         env:
-          DENTAIA_API_KEY: ci-test-key-not-a-secret
+          # Must match the hardcoded Bearer token in test_api.py setUp()
+          DENTAIA_API_KEY: test-secret-key
           DENTAIA_RUNS_DIR: runs
           DENTAIA_ENABLE_LESIONSEG: "0"
           DENTAIA_ENABLE_DEPTH: "0"
