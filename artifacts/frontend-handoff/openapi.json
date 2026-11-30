@@ -1,0 +1,775 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DentaIA Kids ML API",
+    "description": "Prototype ML inference service. NOT for clinical use.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Liveness",
+        "operationId": "liveness_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Readiness",
+        "operationId": "readiness_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "tags": [
+          "models"
+        ],
+        "summary": "List Models",
+        "operationId": "list_models_v1_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/analyze": {
+      "post": {
+        "tags": [
+          "inference"
+        ],
+        "summary": "Analyze",
+        "operationId": "analyze_v1_analyze_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_v1_analyze_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyzeResponse": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "image_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Id"
+          },
+          "analysis_status": {
+            "type": "string",
+            "title": "Analysis Status"
+          },
+          "processing_time_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Processing Time Ms"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityResponse"
+          },
+          "dental_instances": {
+            "items": {
+              "$ref": "#/components/schemas/DentalInstance"
+            },
+            "type": "array",
+            "title": "Dental Instances"
+          },
+          "detections": {
+            "items": {
+              "$ref": "#/components/schemas/Detection"
+            },
+            "type": "array",
+            "title": "Detections"
+          },
+          "lesion_findings": {
+            "items": {
+              "$ref": "#/components/schemas/LesionFinding"
+            },
+            "type": "array",
+            "title": "Lesion Findings"
+          },
+          "spatial_associations": {
+            "items": {
+              "$ref": "#/components/schemas/SpatialAssociation"
+            },
+            "type": "array",
+            "title": "Spatial Associations"
+          },
+          "fdi_summary": {
+            "$ref": "#/components/schemas/FDISummary"
+          },
+          "depth_available": {
+            "type": "boolean",
+            "title": "Depth Available"
+          },
+          "partial_result": {
+            "type": "boolean",
+            "title": "Partial Result"
+          },
+          "errors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Errors"
+          },
+          "model_versions": {
+            "items": {
+              "$ref": "#/components/schemas/ModelVersionInfo"
+            },
+            "type": "array",
+            "title": "Model Versions"
+          },
+          "analysis_limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Analysis Limitations"
+          },
+          "professional_review_required": {
+            "type": "boolean",
+            "title": "Professional Review Required",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "image_id",
+          "analysis_status",
+          "processing_time_ms",
+          "quality",
+          "dental_instances",
+          "detections",
+          "lesion_findings",
+          "spatial_associations",
+          "fdi_summary",
+          "depth_available",
+          "partial_result",
+          "errors",
+          "model_versions"
+        ],
+        "title": "AnalyzeResponse"
+      },
+      "Body_analyze_v1_analyze_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image",
+            "description": "Intraoral photograph (JPEG/PNG/WEBP/BMP, max 20 MB)"
+          },
+          "request_data": {
+            "type": "string",
+            "title": "Request Data",
+            "description": "JSON-encoded AnalyzeRequest fields",
+            "default": "{}"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "Body_analyze_v1_analyze_post"
+      },
+      "DentalInstance": {
+        "properties": {
+          "instance_id": {
+            "type": "integer",
+            "title": "Instance Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "default": "tooth"
+          },
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Bbox"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "fdi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fdi"
+          },
+          "fdi_candidates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fdi Candidates"
+          },
+          "arch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arch"
+          },
+          "arch_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arch Position"
+          },
+          "review_status": {
+            "type": "string",
+            "title": "Review Status",
+            "default": "pending_professional_review"
+          },
+          "mask_thumbnail_b64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mask Thumbnail B64"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instance_id",
+          "bbox",
+          "score"
+        ],
+        "title": "DentalInstance"
+      },
+      "Detection": {
+        "properties": {
+          "instance_id": {
+            "type": "integer",
+            "title": "Instance Id"
+          },
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Bbox"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "class_id": {
+            "type": "integer",
+            "title": "Class Id"
+          },
+          "class_name": {
+            "type": "string",
+            "title": "Class Name"
+          },
+          "review_status": {
+            "type": "string",
+            "title": "Review Status",
+            "default": "pending_professional_review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instance_id",
+          "bbox",
+          "score",
+          "class_id",
+          "class_name"
+        ],
+        "title": "Detection"
+      },
+      "FDISummary": {
+        "properties": {
+          "total_assigned": {
+            "type": "integer",
+            "title": "Total Assigned"
+          },
+          "total_ambiguous": {
+            "type": "integer",
+            "title": "Total Ambiguous"
+          },
+          "total_null": {
+            "type": "integer",
+            "title": "Total Null"
+          },
+          "dentition_detected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dentition Detected"
+          },
+          "all_pending_review": {
+            "type": "boolean",
+            "title": "All Pending Review",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_assigned",
+          "total_ambiguous",
+          "total_null",
+          "dentition_detected"
+        ],
+        "title": "FDISummary"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LesionFinding": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "title": "Finding Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "lesion_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesion Class"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "area_px": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Px"
+          },
+          "review_status": {
+            "type": "string",
+            "title": "Review Status",
+            "default": "pending_professional_review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finding_id",
+          "source",
+          "lesion_class",
+          "bbox"
+        ],
+        "title": "LesionFinding"
+      },
+      "ModelVersionInfo": {
+        "properties": {
+          "module": {
+            "type": "string",
+            "title": "Module"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "sha256_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256 Prefix"
+          },
+          "checkpoint_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkpoint Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "module",
+          "enabled",
+          "run_id",
+          "sha256_prefix",
+          "checkpoint_name"
+        ],
+        "title": "ModelVersionInfo"
+      },
+      "QualityResponse": {
+        "properties": {
+          "rules_acceptable": {
+            "type": "boolean",
+            "title": "Rules Acceptable"
+          },
+          "neural_acceptable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neural Acceptable"
+          },
+          "quality_status": {
+            "type": "string",
+            "title": "Quality Status"
+          },
+          "quality_disagreement": {
+            "type": "boolean",
+            "title": "Quality Disagreement",
+            "default": false
+          },
+          "acceptance_probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Probability"
+          },
+          "rejection_probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Probability"
+          },
+          "prediction_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediction Confidence"
+          },
+          "rejection_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rejection Reasons"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "2.0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rules_acceptable",
+          "quality_status"
+        ],
+        "title": "QualityResponse"
+      },
+      "SpatialAssociation": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "title": "Finding Id"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "tooth_instance_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tooth Instance Id"
+          },
+          "tooth_candidates": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tooth Candidates"
+          },
+          "iou": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iou"
+          },
+          "containment": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Containment"
+          },
+          "association_type": {
+            "type": "string",
+            "title": "Association Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finding_id",
+          "label",
+          "source",
+          "tooth_instance_id",
+          "iou",
+          "containment",
+          "association_type"
+        ],
+        "title": "SpatialAssociation"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

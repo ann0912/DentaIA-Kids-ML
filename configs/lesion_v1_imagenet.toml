@@ -1,0 +1,21 @@
+run_id          = "lesion-v1-imagenet"
+seed            = 42
+train           = "data/processed/lesion_v1/train.json"
+validation      = "data/processed/lesion_v1/validation.json"
+test            = "data/processed/lesion_v1/test.json"
+
+resolution      = 384
+batch_size      = 8
+epochs          = 100
+learning_rate   = 0.0001
+weight_decay    = 0.0001
+device          = "cuda"
+amp             = true
+initialization  = "imagenet"
+checkpoint_every = 5
+output          = "D:/DentaIA-runs"
+
+# Early stopping: patience=10 intervals x 5 epochs = 50 epochs no improvement
+early_stop_patience   = 10
+early_stop_metric     = "dice"
+early_stop_min_delta  = 0.001

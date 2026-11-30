@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Unit tests (CPU, no checkpoints)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements_api.txt') }}-torch2141cpu
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      # Torch/torchvision are not in requirements_api.txt (hardware-specific).
+      # CPU build used for CI: matches torch==2.14.1+cu126 used locally.
+      # If 2.14.1+cpu is unavailable, pin to the latest stable CPU build here.
+      - name: Install PyTorch CPU
+        run: |
+          pip install torch==2.14.1 torchvision==0.29.1 \
+            --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install project dependencies
+        run: |
+          pip install -r requirements_api.txt
+          pip install pycocotools
+
+      # Real-inference tests (test_real_inference_*.py) require checkpoints on D:/.
+      # They are decorated with @unittest.skipUnless(Path("D:/...").exists(), "...")
+      # and skip automatically in CI. All other 100+ tests run on synthetic data.
+      - name: Run test suite
+        run: python -B -m unittest discover -s tests -v
+        env:
+          DENTAIA_API_KEY: ci-test-key-not-a-secret
+          DENTAIA_RUNS_DIR: runs
+          DENTAIA_ENABLE_LESIONSEG: "0"
+          DENTAIA_ENABLE_DEPTH: "0"

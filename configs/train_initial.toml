@@ -1,0 +1,47 @@
+# Proposed settings; real training remains pending authorization.
+[model]
+architecture = "maskrcnn_resnet50_fpn"
+classes = ["background", "tooth"]
+initialization = "random"
+min_size = 512
+max_size = 768
+detections_per_image = 100
+score_threshold = 0.0
+rpn_pre_nms_train = 512
+rpn_post_nms_train = 256
+rpn_pre_nms_test = 256
+rpn_post_nms_test = 128
+
+[training]
+seed = 42
+device = "cuda"
+batch_size = 1
+num_workers = 0
+amp = true
+optimizer = "SGD"
+learning_rate = 0.001
+momentum = 0.9
+weight_decay = 0.0005
+gradient_clip_norm = 5.0
+max_epochs = 1
+allocated_memory_budget_mib = 9216
+
+[recovery]
+checkpoint_every_steps = 50
+checkpoint_at_epoch_end = true
+overwrite = false
+run_directory_policy = "new_unique_directory"
+
+[data]
+dataset = "IOP-Compass v4"
+root = "data/iop-compass-v4"
+train_annotations = "data/iop-compass-v4/derived/train.json"
+validation_annotations = "data/iop-compass-v4/derived/validation.json"
+test_annotations = "data/iop-compass-v4/derived/test.json"
+patient_disjoint_required = true
+
+[metrics]
+mask_threshold = 0.5
+matching_iou = 0.5
+dice_score_threshold = 0.5
+mask_ap_score_threshold = 0.0

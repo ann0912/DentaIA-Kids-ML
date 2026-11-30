@@ -1,0 +1,34 @@
+# DentaIA Kids ML API — pinned runtime dependencies
+# Generated 2026-11-29. Do NOT upgrade torch/torchvision without testing.
+# GPU: requires CUDA 12.6 compatible driver for cu126 build.
+
+# API framework
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+starlette==1.10.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-multipart==0.0.34
+anyio==4.16.0
+annotated-doc==0.0.7
+annotated-types==0.8.0
+httpx==0.29.0
+
+# torch and torchvision are NOT listed here — they must be installed first
+# via the index URL matching your hardware:
+#   GPU: pip install torch==2.14.1+cu126 torchvision==0.29.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+#   CPU: pip install torch==2.14.1+cpu  torchvision==0.29.1+cpu  --index-url https://download.pytorch.org/whl/cpu
+
+# Vision / data
+numpy==2.4.6
+Pillow==13.0.0
+scipy==1.17.1
+
+# Detection & depth
+rfdetr==1.12.1
+supervision==0.32.3
+transformers==5.24.1
+
+# COCO mask utilities
+pycocotools; sys_platform != "win32"
+# On Windows: pip install pycocotools-windows

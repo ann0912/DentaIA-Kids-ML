@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "run_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+  "image_id": "example-image-001",
+  "analysis_status": "partial",
+  "processing_time_ms": {
+    "dentaquality_rules": 7.1,
+    "dentaquality_nn": 8.6,
+    "dentatoothseg": 968.2,
+    "dentadetect": 0.0,
+    "dentalesionseg": 133.8,
+    "spatial_association": 0.0,
+    "dentafdi": 0.0,
+    "dentadepth": 0.1,
+    "total": 1123.7
+  },
+  "quality": {
+    "rules_acceptable": false,
+    "neural_acceptable": true,
+    "quality_status": "uncertain",
+    "quality_disagreement": true,
+    "acceptance_probability": 0.997,
+    "rejection_probability": 0.003,
+    "prediction_confidence": 0.997,
+    "rejection_reasons": [
+      "low_contrast"
+    ],
+    "schema_version": "2.0"
+  },
+  "dental_instances": [],
+  "detections": [],
+  "lesion_findings": [],
+  "spatial_associations": [],
+  "fdi_summary": {
+    "total_assigned": 0,
+    "total_ambiguous": 0,
+    "total_null": 0,
+    "dentition_detected": null,
+    "all_pending_review": true
+  },
+  "depth_available": false,
+  "partial_result": true,
+  "errors": {
+    "dentadetect": "checkpoint not found: runs/dentadetect/pretrained/checkpoint_best_ema.pth",
+    "dentadepth": "Pretrained Depth Anything V2 Small weights have not been downloaded. Authorization required to download from Hugging Face (depth-anything/Depth-Anything-V2-Small-hf, Apache 2.0). Additionally, transformers>=4.40 must be installed."
+  },
+  "model_versions": [
+    {
+      "module": "dentatoothseg",
+      "enabled": true,
+      "run_id": "iop-v2-imagenet",
+      "sha256_prefix": "998143dc",
+      "checkpoint_name": "step-006200.pt"
+    },
+    {
+      "module": "dentalesionseg",
+      "enabled": true,
+      "run_id": "lesion-v1-imagenet",
+      "sha256_prefix": "c14f5a14",
+      "checkpoint_name": "epoch-0050.pt"
+    },
+    {
+      "module": "dentaquality_nn",
+      "enabled": true,
+      "run_id": "quality-v1-imagenet",
+      "sha256_prefix": "aafc5c71",
+      "checkpoint_name": "epoch-0025.pt"
+    },
+    {
+      "module": "dentadetect",
+      "enabled": false,
+      "run_id": "pretrained-rfdetr-small",
+      "sha256_prefix": null,
+      "checkpoint_name": "checkpoint_best_ema.pth"
+    },
+    {
+      "module": "dentadepth",
+      "enabled": true,
+      "run_id": "depth-anything-v2-small",
+      "sha256_prefix": null,
+      "checkpoint_name": "model.safetensors"
+    },
+    {
+      "module": "dentafdi",
+      "enabled": true,
+      "run_id": "rules-fdi-v1",
+      "sha256_prefix": null,
+      "checkpoint_name": null
+    },
+    {
+      "module": "dentagrowth",
+      "enabled": true,
+      "run_id": "rules-growth-v1",
+      "sha256_prefix": null,
+      "checkpoint_name": null
+    }
+  ],
+  "analysis_limitations": [
+    "No clinical or pediatric validation performed.",
+    "Results require professional review before any clinical use.",
+    "Models trained on adult dentition (IOP-Compass). Pediatric generalization not validated.",
+    "DentaDepth outputs relative depth only \u2014 not metric 3D reconstruction."
+  ],
+  "professional_review_required": true
+}

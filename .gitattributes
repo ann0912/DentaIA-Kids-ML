@@ -1,0 +1,20 @@
+# Normalize line endings to LF on commit
+* text=auto eol=lf
+
+# Windows-specific scripts keep CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files — no line-ending conversion
+*.pt binary
+*.pth binary
+*.onnx binary
+*.safetensors binary
+*.bin binary
+*.pkl binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.jfif binary

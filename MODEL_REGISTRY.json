@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.0",
+  "project": "DentaIA Kids ML",
+  "last_updated": "2026-11-29",
+  "pipeline_status": "OPERATIONAL — DentaiaPipeline v2: FDI spatial ordering, Quality NN v2.0 structured output, LesionSeg connected components, RF-DETR cold load at init",
+  "test_count": 127,
+  "deployment_manifest": "artifacts/deployment_manifest.json",
+  "models": [
+    {
+      "id": "dentatoothseg",
+      "name": "DentaToothSeg",
+      "architecture": "maskrcnn_resnet50_fpn",
+      "framework": "torchvision",
+      "task": "instance_segmentation",
+      "input": "RGB image (C,H,W), H=W=resolution",
+      "output": "boxes, masks, scores, labels per tooth",
+      "strategy": "train_own",
+      "dataset": "IOP-Compass v3 (25 images, 5 patients, 422 instances, permanent dentition)",
+      "dataset_status": "ACTIVE — CC BY-NC-SA 4.0, academic use, cite MICCAI 2024. Split: 15/5/5 (train/val/test), patient-level.",
+      "weights_source": "random_init",
+      "license_dataset": "CC BY-NC-SA 4.0 (confirmed); account gate + citation required",
+      "license_model_arch": "BSD (torchvision)",
+      "metrics": {
+        "mask_ap": null,
+        "mask_ap50": null,
+        "note": "Untrained — synthetic smoke passes. Real metrics pending dataset authorization."
+      },
+      "implementation_status": "TRAINED — iop-v2-imagenet, step 6200, real data, ImageNet backbone",
+      "metrics": {
+        "mask_ap_val": 0.5502,
+        "mask_ap50_val": 0.6317,
+        "mask_ap75_val": null,
+        "dice_val": 0.5783,
+        "iou_val": 0.555,
+        "mask_ap_test": 0.4933,
+        "mask_ap50_test": 0.604,
+        "mask_ap75_test": 0.584,
+        "dice_test": 0.554,
+        "iou_test": 0.526,
+        "note": "IOP-Compass-v3 (25 imgs, adult dentition, NOT pediatric). 6200 steps, early_stop best=0.6806. ImageNet backbone. No clinical validation."
+      },
+      "checkpoints": [
+        "D:/DentaIA-runs/iop-v2-imagenet/step-006200.pt"
+      ],
+      "checkpoint_sha256": "998143dc58db2b872b0b481d322d8dd12a893e11904454b3c5d4c036bc113d11",
+      "inference_status": {
+        "arch_ok": true,
+        "smoke_ok": true,
+        "checkpoint_found": true,
+        "checkpoint_loaded": true,
+        "real_inference_ok": true,
+        "eval_metrics_ok": true
+      },
+      "blocked_by": []
+    },
+    {
+      "id": "dentalesionseg",
+      "name": "DentaLesionSeg",
+      "architecture": "unet_resnet34",
+      "framework": "torchvision (custom decoder)",
+      "task": "binary_segmentation",
+      "input": "RGB image (B,3,H,W), H and W divisible by 32",
+      "output": "logits (B,1,H,W) — binary lesion mask after sigmoid+threshold",
+      "strategy": "train_own",
+      "dataset": "dental_lesion_dataset — Intelligent diagnostic data set (calculus/gingivitis/caries)",
+      "dataset_status": "TRAINED — 2693 train / 336 val / 336 test. License: academic non-commercial per manifest; NO formal LICENSE file present in dataset directory.",
+      "weights_source": "imagenet_pretrained_encoder",
+      "license_dataset": "academic non-commercial (claimed in manifest.json only — no formal LICENSE file verified)",
+      "data_provenance_note": "Source: paper 'Oral screening of dental calculus, gingivitis and dental caries through segmentation on intraoral photographic images using deep learning'. No LICENSE file found in data/raw/dental_lesion_dataset/. Marks model as experimental_restricted.",
+      "validation_status": "experimental_restricted",
+      "api_enabled_deployment": false,
+      "api_enabled_experimental": true,
+      "profile_note": "Requires DENTAIA_ENABLE_LESIONSEG=1 and DENTAIA_PROFILE=experimental. Not for distribution or remote deployment without verified dataset license.",
+      "license_model_arch": "BSD (torchvision ResNet-34 backbone)",
+      "metrics": {
+        "dice": null,
+        "iou": null,
+        "note": "Architecture complete, synthetic forward pass passes. No training until dataset acquired."
+      },
+      "implementation_status": "TRAINED — lesion-v1-imagenet, epoch 55, UNet ResNet-34",
+      "metrics": {
+        "dice_val": 0.608,
+        "iou_val": 0.465,
+        "dice_test": 0.5981,
+        "iou_test": 0.4714,
+        "note": "Trained on dental_lesion_dataset (caries+gingivitis, 2693 train / 336 val / 336 test). Binary segmentation (any lesion). No clinical validation."
+      },
+      "checkpoints": [
+        "D:/DentaIA-runs/lesion-v1-imagenet/epoch-0050.pt"
+      ],
+      "checkpoint_sha256": "c14f5a145dd425a9c459467572b394083c40cbdb435e3e5d5a96f0c0778793b8",
+      "checkpoint_note": "epoch-0050 preferred over epoch-0055 (better Dice_val=0.598 vs 0.588); epoch-0040 (best, Dice=0.608) was pruned",
+      "inference_status": {
+        "arch_ok": true,
+        "smoke_ok": true,
+        "checkpoint_found": true,
+        "checkpoint_loaded": true,
+        "real_inference_ok": true,
+        "eval_metrics_ok": true
+      },
+      "blocked_by": []
+    },
+    {
+      "id": "dentaquality",
+      "name": "DentaQuality",
+      "architecture": "rules_v1",
+      "framework": "PIL + numpy",
+      "task": "image_quality_classification",
+      "input": "RGB image array or PIL Image",
+      "output": "QualityResult: quality_score, blur_score, brightness, contrast, issues, acceptable",
+      "strategy": "rules",
+      "dataset": "N/A for rules phase",
+      "dataset_status": "Rules operational. MobileNetV3 classifier blocked (no labeled quality data)",
+      "weights_source": "none",
+      "license_dataset": "N/A",
+      "license_model_arch": "N/A",
+      "metrics": {
+        "blur_score": "Laplacian variance (threshold 50)",
+        "quality_score": "geometric mean of normalised blur/brightness/contrast"
+      },
+      "implementation_status": "TRAINED — quality-v1-imagenet, epoch 30, MobileNetV3-Small",
+      "metrics": {
+        "accuracy_val": 0.9618,
+        "f1_val": 0.9779,
+        "accuracy_test": 0.9559,
+        "f1_test": 0.9741,
+        "note": "Pseudo-labeled from rules_v1 on dental_lesion_dataset + IOP-Compass (2720 train / 340 val / 340 test). No clinical validation. SPAQ fine-tune pending."
+      },
+      "checkpoints": [
+        "D:/DentaIA-runs/quality-v1-imagenet/epoch-0025.pt"
+      ],
+      "checkpoint_sha256": "aafc5c71a0cee11d3657f7425fd976e3f10e692a821910b948e0544fe2961ca4",
+      "checkpoint_note": "epoch-0025 preferred (best val F1=0.9779 vs epoch-0030 F1=0.9681)",
+      "inference_status": {
+        "arch_ok": true,
+        "smoke_ok": true,
+        "checkpoint_found": true,
+        "checkpoint_loaded": true,
+        "real_inference_ok": true,
+        "eval_metrics_ok": true
+      },
+      "blocked_by": []
+    },
+    {
+      "id": "dentadetect",
+      "name": "DentaDetect",
+      "architecture": "rfdetr_small",
+      "framework": "rfdetr v1.12.1 (not installed)",
+      "task": "object_detection",
+      "input": "RGB image",
+      "output": "boxes, scores, labels",
+      "strategy": "checkpoint_eval",
+      "dataset": "Pretrained RF-DETR Small — auto-downloads via RFDETRSmall() from Roboflow/rf-detr-small",
+      "dataset_status": "BLOCKED — rfdetr package not installed; authorization required",
+      "weights_source": "Roboflow/rf-detr-small (Apache 2.0 — auto-download on first use)",
+      "license_dataset": "N/A",
+      "license_model_arch": "Apache 2.0 (Small model confirmed)",
+      "metrics": {
+        "map50_val": 0.79614,
+        "map50_95_val": 0.40136,
+        "precision_val": 0.755637,
+        "recall_val": 0.754658,
+        "f1_val": 0.754633,
+        "best_epoch": 17,
+        "note": "Validation metrics from DentaIA Premium training. Test set not evaluated. No clinical validation."
+      },
+      "implementation_status": "OPERATIONAL — checkpoint loaded, inference contract verified",
+      "checkpoints": [
+        "runs/dentadetect/pretrained/checkpoint_best_ema.pth"
+      ],
+      "inference_status": {
+        "arch_ok": true,
+        "smoke_ok": true,
+        "checkpoint_found": true,
+        "checkpoint_loaded": true,
+        "real_inference_ok": true,
+        "eval_metrics_ok": true
+      },
+      "blocked_by": []
+    },
+    {
+      "id": "dentafdi",
+      "name": "DentaFDI Kids",
+      "architecture": "rules_fdi_v1",
+      "framework": "pure Python",
+      "task": "fdi_notation_assignment",
+      "input": "bbox, image dimensions, arch position, patient age",
+      "output": "FDIResult: fdi_candidates, dentition, tooth_type, quadrant, confidence",
+      "strategy": "rules",
+      "dataset": "N/A",
+      "dataset_status": "OPERATIONAL",
+      "weights_source": "none",
+      "license_dataset": "N/A",
+      "license_model_arch": "N/A",
+      "metrics": {
+        "fdi_candidate_coverage": "not yet measured on real data"
+      },
+      "implementation_status": "OPERATIONAL",
+      "checkpoints": [],
+      "inference_status": {
+        "arch_ok": true,
+        "smoke_ok": true,
+        "checkpoint_found": "N/A",
+        "checkpoint_loaded": "N/A",
+        "real_inference_ok": "N/A",
+        "eval_metrics_ok": "unavailable (no test set)"
+      },
+      "blocked_by": []
+    },
+    {
+      "id": "dentagrowth",
+      "name": "DentaGrowth",
+      "architecture": "rules_growth_v1",
+      "framework": "pure Python",
+      "task": "longitudinal_tooth_tracking",
+      "input": "PatientTimeline + visit detections",
+      "output": "PatientTimeline summary with per-tooth event history",
+      "strategy": "rules",
+      "dataset": "N/A",
+      "dataset_status": "OPERATIONAL",
+      "weights_source": "none",
+      "license_dataset": "N/A",
+      "license_model_arch": "N/A",
+      "metrics": {
+        "event_coverage": "not yet measured"
+      },
+      "implementation_status": "OPERATIONAL",
+      "checkpoints": [],
+      "inference_status": {
+        "arch_ok": true,
+        "smoke_ok": true,
+        "checkpoint_found": "N/A",
+        "checkpoint_loaded": "N/A",
+        "real_inference_ok": "N/A",
+        "eval_metrics_ok": "unavailable (no test set)"
+      },
+      "blocked_by": []
+    },
+    {
+      "id": "dentadepth",
+      "name": "DentaDepth",
+      "architecture": "depth_anything_v2_small",
+      "framework": "transformers (Hugging Face)",
+      "task": "monocular_relative_depth",
+      "input": "RGB image array (H,W,3)",
+      "output": "depth_map (H×W float list, normalised 0-1, relative only)",
+      "strategy": "pretrained_inference",
+      "dataset": "Uses same intraoral images as DentaToothSeg",
+      "dataset_status": "BLOCKED — pretrained weights not downloaded",
+      "weights_source": "depth-anything/Depth-Anything-V2-Small-hf (Hugging Face)",
+      "license_dataset": "N/A (inference only)",
+      "license_model_arch": "Apache 2.0",
+      "metrics": {
+        "relative_depth_rmse": null,
+        "note": "Relative depth only — not 3D reconstruction, not clinical measurement"
+      },
+      "implementation_status": "OPERATIONAL — weights downloaded, CUDA inference verified",
+      "checkpoints": [
+        "weights/depth_anything_v2_small/model.safetensors"
+      ],
+      "metrics": {
+        "inference_time_cuda_s": 0.499,
+        "peak_vram_mib": 209.3,
+        "note": "Relative depth only — not 3D reconstruction, not clinical measurement."
+      },
+      "inference_status": {
+        "arch_ok": true,
+        "smoke_ok": true,
+        "checkpoint_found": true,
+        "checkpoint_loaded": true,
+        "real_inference_ok": true,
+        "eval_metrics_ok": "unavailable (relative depth, no ground truth)"
+      },
+      "blocked_by": []
+    }
+  ]
+}

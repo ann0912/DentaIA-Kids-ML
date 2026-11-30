@@ -1,0 +1,29 @@
+run_id          = "iop-v1"
+seed            = 42
+dataset         = "coco"
+root            = "data/processed/iop_v1/images"
+train           = "data/processed/iop_v1/train.json"
+validation      = "data/processed/iop_v1/validation.json"
+test            = "data/processed/iop_v1/test.json"
+
+# Resolution — model min_size=max_size=800; images resized to fit
+resolution      = 800
+batch_size      = 1
+epochs          = 300
+max_steps       = 3000
+
+learning_rate   = 0.001
+weight_decay    = 0.0005
+device          = "cuda"
+workers         = 0
+amp             = true
+initialization  = "random"
+weights         = ""
+checkpoint_every = 100
+output          = "runs"
+
+# Early stopping — evaluate on val every checkpoint_every steps
+# patience=20 checkpoints × 100 steps = 2000 steps without improvement → stop
+early_stop_patience   = 20
+early_stop_metric     = "mask_ap"
+early_stop_min_delta  = 0.001

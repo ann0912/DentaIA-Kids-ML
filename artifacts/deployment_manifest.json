@@ -1,0 +1,257 @@
+﻿{
+    "_meta": {
+        "created": "2026-11-29",
+        "project": "DentaIA Kids ML",
+        "institution": "USIL",
+        "purpose": "Academic prototype - no clinical or pediatric validation",
+        "license": "Non-commercial academic use only",
+        "disclaimer": "This manifest records verified software hashes for reproducibility. No clinical, diagnostic, or pediatric validation has been performed.",
+        "deployment_procedure": "docs/DEPLOYMENT_PROCEDURE.md",
+        "frontend_handoff": "docs/FRONTEND_HANDOFF.md",
+        "license_assessment": ".superpowers/license_assessment.md"
+    },
+    "modules": {
+        "dentatoothseg": {
+            "architecture": "Mask R-CNN ResNet-50-FPN",
+            "task": "instance_segmentation",
+            "dataset": "IOP-Compass v3 (25 images, CC BY-NC-SA 4.0)",
+            "source_sha256": "da39bff91fff1981201ada76c28a683645d179f068238ccf447dbdda97897767",
+            "source_file": "src/dentatoothseg/model.py",
+            "distribution_permitted": "CONDITIONAL",
+            "distribution_note": "CC BY-NC-SA 4.0 - academic/non-commercial OK with IOP-Compass citation. Commercial use requires written permission from IOP-Compass authors.",
+            "checkpoint": {
+                "run": "iop-v2-imagenet",
+                "file": "step-006200.pt",
+                "step": 6200,
+                "sha256": "998143dc58db2b872b0b481d322d8dd12a893e11904454b3c5d4c036bc113d11",
+                "selection_reason": "Only surviving checkpoint after pipeline pruning (best-val at step ~4000-5000 was pruned by keep-last-2 policy)",
+                "metrics": {
+                    "mAP50_val": 0.6317,
+                    "mAP50_test": 0.604,
+                    "early_stop_best_mAP": 0.6806,
+                    "note": "early_stop_best was at a pruned checkpoint - deployed step-006200 is slightly below best"
+                }
+            },
+            "inference_config": {
+                "resolution": 800,
+                "detections_per_image": 100,
+                "score_threshold": 0.4
+            },
+            "status": "real_inference_ok"
+        },
+        "dentalesionseg": {
+            "architecture": "UNet ResNet-34",
+            "task": "binary_lesion_segmentation",
+            "dataset": "dental_lesion_dataset (experimental_restricted - provenance unverifiable)",
+            "source_sha256": "ea4868dff55d2aa025d5d3293d7fc4677fc6e10c218c04bc34e6c2894e862a3a",
+            "source_file": "src/dentalesionseg/model.py",
+            "distribution_permitted": "BLOCKED",
+            "distribution_note": "Dataset license unverified. Keep DENTAIA_ENABLE_LESIONSEG=0. Do not deploy until formal license obtained from dataset authors.",
+            "checkpoint": {
+                "run": "lesion-v1-imagenet",
+                "file": "epoch-0050.pt",
+                "epoch": 50,
+                "sha256": "c14f5a145dd425a9c459467572b394083c40cbdb435e3e5d5a96f0c0778793b8",
+                "selection_reason": "Best available on disk: epoch-0050 Dice_val=0.5980 > epoch-0055 Dice_val=0.5881; epoch-0040 (Dice=0.6083) was pruned",
+                "metrics": {
+                    "Dice_val_at_epoch50": 0.5980,
+                    "Dice_test_at_epoch55": 0.598,
+                    "note": "Best-val epoch-0040 (Dice=0.6083) was pruned by pipeline - epoch-0050 is best available"
+                }
+            },
+            "inference_config": {
+                "resolution": 384,
+                "threshold": 0.5
+            },
+            "data_warning": "Dataset provenance unverified; results marked experimental_restricted. Not for clinical use.",
+            "status": "real_inference_ok"
+        },
+        "dentaquality": {
+            "architecture": "MobileNetV3-Small (binary head)",
+            "task": "image_quality_classification",
+            "dataset": "pseudo-labeled from rules_v1 output (not human annotations)",
+            "source_sha256": "6681720b1da1316880219b14e23b81faacb215ef68610515507fa888cd44cfd5",
+            "source_file": "src/dentaquality/train_pipeline.py",
+            "distribution_permitted": "CONDITIONAL",
+            "distribution_note": "CC BY-NC-SA 4.0 - training images include IOP-Compass data. Same commercial restriction as DentaToothSeg.",
+            "checkpoint": {
+                "run": "quality-v1-imagenet",
+                "file": "epoch-0025.pt",
+                "epoch": 25,
+                "sha256": "aafc5c71a0cee11d3657f7425fd976e3f10e692a821910b948e0544fe2961ca4",
+                "selection_reason": "epoch-0025 had best val F1=0.9779 on disk (epoch-0030 val F1=0.9681 is lower)",
+                "metrics": {
+                    "acc_test": 0.956,
+                    "F1_test": 0.974,
+                    "F1_val_at_epoch25": 0.9779,
+                    "note": "Labels are pseudo-labels from rules_v1, not human ground truth"
+                }
+            },
+            "inference_config": {
+                "resolution": 224,
+                "threshold": 0.5
+            },
+            "status": "real_inference_ok"
+        },
+        "dentadetect": {
+            "architecture": "RF-DETR Small",
+            "task": "object_detection_6_classes",
+            "dataset": "Pretrained - no fine-tuning on pediatric data",
+            "source_sha256": "830b9cb354b55eaa3151bfedbeef40252e0461a4d4026a929f11ec0de81482cf",
+            "source_file": "src/dentadetect/pipeline.py",
+            "distribution_permitted": "YES",
+            "distribution_note": "Apache 2.0 base model (RF-DETR Small) + project-owned DentaIA Premium fine-tune. OK for private/internal deployment.",
+            "checkpoint": {
+                "file": "runs/dentadetect/pretrained/checkpoint_best_ema.pth",
+                "sha256": "e45f9d6ee728123c37e6f3036aa541e464b2bc2110e4c6c03b684264f71c6007",
+                "note": "SHA-256 from training_summary.json"
+            },
+            "metrics": {
+                "mAP50_val": 0.796,
+                "note": "Pretrained weights, evaluated on dental detection benchmark"
+            },
+            "status": "real_inference_ok"
+        },
+        "dentafdi": {
+            "architecture": "rules_based",
+            "task": "FDI_notation_assignment",
+            "dataset": "N/A (rule-based)",
+            "source_sha256": "f9752703a351f773194e2f7d597373f2b53d537fe807fb25149f7aaab6509f1c",
+            "source_file": "src/dentafdi/mapper.py",
+            "distribution_permitted": "YES",
+            "distribution_note": "Pure rules-based module, no trained weights. No dataset license constraints.",
+            "checkpoint": null,
+            "note": "Pure spatial rule system - no learned parameters. FDI standard (ISO 3950), adapted for pediatric dentition by age.",
+            "status": "rules_based_ok"
+        },
+        "dentagrowth": {
+            "architecture": "rules_based",
+            "task": "longitudinal_growth_tracking",
+            "dataset": "N/A (rule-based)",
+            "source_sha256": "230eba9a67a5de262fbd3748b92cc8b5de31a0ea8e119f1e981ac7be57321652",
+            "source_file": "src/dentagrowth/tracker.py",
+            "distribution_permitted": "YES",
+            "distribution_note": "Pure rules-based module, no trained weights.",
+            "checkpoint": null,
+            "note": "Timeline-based tracking of tooth presence/absence across visits. No ML component.",
+            "status": "rules_based_ok"
+        },
+        "dentadepth": {
+            "architecture": "Depth Anything V2 Small",
+            "task": "relative_monocular_depth",
+            "dataset": "Pretrained (not fine-tuned on dental images)",
+            "source_sha256": "896662d320a91b2b8e9e7b9ea9e1154ba64b4ac19add1446a377481cd94e25ae",
+            "source_file": "src/dentadepth/estimator.py",
+            "distribution_permitted": "YES",
+            "distribution_note": "Apache 2.0. Redistribution and commercial use permitted.",
+            "checkpoint": {
+                "dir": "weights/depth_anything_v2_small",
+                "sha256": null,
+                "note": "Directory of pretrained weights - not hashed individually"
+            },
+            "note": "Relative depth only - not metric depth, not validated for dental applications.",
+            "status": "real_inference_ok"
+        }
+    },
+    "pipeline": {
+        "orchestrator": "src/dentaia_pipeline/pipeline.py",
+        "orchestrator_sha256": "323a95a1b080e3be95f28351113b25561546840f35422c3afa84105521f4dc5c",
+        "orchestrator_version": "2.0 - FDI spatial ordering, Quality NN v2.0 structured output, LesionSeg connected components, RF-DETR cold load at init",
+        "spatial_association_iou_threshold": 0.1,
+        "fdi_score_threshold": 0.3,
+        "output_contract": "PipelineResult dataclass: lesion_findings added (unet_candidates + rfdetr merged), quality_nn schema_version=2.0, partial_result flag, errors dict",
+        "test_count": 127,
+        "last_verified": "2026-11-29"
+    },
+    "api_service": {
+        "version": "1.0",
+        "created": "2026-11-29",
+        "framework": "FastAPI 0.165.0 + Uvicorn 0.55.0",
+        "schema_version": "1.0",
+        "endpoints": ["/health/live", "/health/ready", "/v1/models", "/v1/analyze"],
+        "auth": "HTTPBearer server-to-server; secrets.compare_digest; 503 if DENTAIA_API_KEY unset",
+        "image_limits": {"max_bytes": 20971520, "max_dim": 4096, "min_dim": 16},
+        "lesionseg_default": "disabled (DENTAIA_ENABLE_LESIONSEG=0)",
+        "depth_default": "enabled (DENTAIA_ENABLE_DEPTH=1)",
+        "gpu_concurrency": "asyncio.Semaphore(1) - configurable via DENTAIA_GPU_CONCURRENCY",
+        "security_constraints": [
+            "No absolute paths in responses",
+            "No image bytes in logs",
+            "No secrets in logs",
+            "No data sent to third parties",
+            "professional_review_required always true"
+        ],
+        "docker": {
+            "image_prefix": "dentaia-kids",
+            "cpu_test_image": "dentaia-kids-api:cpu-test",
+            "image_size_gb": 2.63,
+            "cold_start_s": 35.5,
+            "ram_load_mib": 716,
+            "ram_peak_mib": 831.5,
+            "warm_latency_ms_avg": 1207,
+            "warm_latency_ms_samples": [1322, 1306, 1162, 1119, 1126],
+            "gpu_base_image": "nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04",
+            "torch_variant_arg": "TORCH_VARIANT (cpu|cu126)",
+            "weights_volume_mount": "/weights",
+            "verified_cpu_inference": true,
+            "verified_gpu_inference": false,
+            "bench_date": "2026-11-29"
+        },
+        "http_inference_test": {
+            "image": "IOP_Center_100.png (resized 1200x800)",
+            "result": "HTTP 200 partial=false quality=accepted teeth=15 detections=18",
+            "latency_ms": 2805,
+            "port": 8001,
+            "saved": "runs/api_test_response.json"
+        },
+        "test_count": 17,
+        "total_test_count": 144,
+        "openapi_spec": "docs/openapi.json",
+        "integration_guide": "docs/API_INTEGRATION.md",
+        "frontend_handoff": "docs/FRONTEND_HANDOFF.md"
+    },
+    "deployment": {
+        "procedure": "docs/DEPLOYMENT_PROCEDURE.md",
+        "devsecops_pipeline": "scripts/devsecops.ps1",
+        "devsecops_audit": ".superpowers/devsecops_audit.md",
+        "devsecops_last_run": "2026-11-29",
+        "devsecops_result": "4/4 PASS (tests=144OK, contract=PASS, secrets=PASS, deps=skipped-no-pip-audit)",
+        "devsecops_coverage": "development-grade only — missing: image CVE scan (trivy), dep vuln scan (pip-audit not installed), dedicated secret scanner (gitleaks), live schema validation",
+        "railway_assessment": ".superpowers/railway_assessment.md",
+        "railway_verdict": "VIABLE on Hobby plan ($5/mo) with conditions",
+        "license_assessment": ".superpowers/license_assessment.md",
+        "license_blockers": [
+            "DentaToothSeg: CC BY-NC-SA 4.0 - commercial use requires written permission",
+            "DentaQuality: CC BY-NC-SA 4.0 - same as ToothSeg",
+            "DentaLesionSeg: BLOCKED - keep disabled until dataset license verified"
+        ],
+        "current_deployment_scope": "academic/non-commercial prototype only"
+    },
+    "experimental_profile": {
+        "enabled_via": "DENTAIA_ENABLE_LESIONSEG=1 + DENTAIA_PROFILE=experimental",
+        "env_file": ".env.experimental",
+        "modules_enabled": ["dentatoothseg", "dentaquality", "dentadetect", "dentadepth", "dentalesionseg"],
+        "docker_inference_date": "2026-11-29",
+        "docker_inference_result": "LesionSeg ran OK (133.8ms). DentaDetect + DentaDepth: partial_result=true (paths not mounted in test container — not a production failure)",
+        "ram_with_lesionseg": "1.23 GiB",
+        "warm_latency_ms": 1557,
+        "note": "LesionSeg dataset license unverified. Local academic use only. Do NOT use this profile for remote deployment without formal license from dataset authors."
+    },
+    "frontend_handoff_package": {
+        "path": "artifacts/frontend-handoff/",
+        "generated": "2026-11-29",
+        "files": [
+            "README.md",
+            "FRONTEND_HANDOFF.md",
+            "API_INTEGRATION.md",
+            "openapi.json",
+            "DEPLOYMENT_PROCEDURE.md",
+            "example_response.json"
+        ],
+        "verified_no_secrets": true,
+        "verified_no_absolute_paths": true,
+        "verified_no_checkpoints": true,
+        "verified_no_clinical_photos": true,
+        "openapi_lesionseg_enabled": true
+    }
+}

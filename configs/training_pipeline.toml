@@ -1,0 +1,109 @@
+# DentaIA Kids — central training pipeline configuration
+# Used by scripts/train_all.py, evaluate_all.py, verify_all.py
+
+[pipeline]
+dry_run   = false          # true → plan only, no GPU work
+device    = "cuda"
+seed      = 42
+log_dir   = "logs"
+runs_dir  = "runs"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DentaToothSeg — Mask R-CNN ResNet-50-FPN
+# Status: READY for synthetic smoke; BLOCKED for real data (IOP-Compass pending)
+# ──────────────────────────────────────────────────────────────────────────────
+[modules.dentatoothseg]
+enabled            = true
+architecture       = "maskrcnn_resnet50_fpn"
+strategy           = "train_own"
+config             = "configs/iop_v1.toml"
+authorized_dataset = true            # IOP-Compass v3, CC BY-NC-SA 4.0, academic use
+max_steps_smoke    = 3
+checkpoint_dir     = "runs/dentatoothseg"
+metrics            = ["mask_ap", "mask_ap50", "dice", "iou"]
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DentaLesionSeg — U-Net ResNet-34
+# Status: Architecture COMPLETE; BLOCKED (no lesion mask dataset)
+# ──────────────────────────────────────────────────────────────────────────────
+[modules.dentalesionseg]
+enabled            = false
+architecture       = "unet_resnet34"
+strategy           = "train_own"
+config             = ""             # to be created when dataset is authorised
+authorized_dataset = false
+blocked_reason     = "No dataset with verified lesion masks. Manual annotation required."
+checkpoint_dir     = "runs/dentalesionseg"
+metrics            = ["dice", "iou", "precision", "recall"]
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DentaQuality — OpenCV rules + MobileNetV3-Small
+# Status: Rules OPERATIONAL; supervised classifier BLOCKED (no labeled data)
+# ──────────────────────────────────────────────────────────────────────────────
+[modules.dentaquality]
+enabled            = true
+architecture       = "rules_v1"
+strategy           = "rules"         # no GPU training in rules phase
+config             = ""
+authorized_dataset = true            # rules work without data
+blocked_reason     = ""
+checkpoint_dir     = "runs/dentaquality"
+metrics            = ["blur_score", "quality_score"]
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DentaDetect — RF-DETR Small Premium v1.0.0 (DentaIA dental checkpoint)
+# Status: OPERATIONAL — checkpoint loaded, 6 dental classes, mAP@50=79.61% (val)
+# ──────────────────────────────────────────────────────────────────────────────
+[modules.dentadetect]
+enabled            = true
+architecture       = "rfdetr_small"
+strategy           = "checkpoint_eval"
+config             = ""
+checkpoint         = "runs/dentadetect/pretrained/checkpoint_best_ema.pth"
+authorized_dataset = true
+blocked_reason     = ""
+checkpoint_dir     = "runs/dentadetect"
+metrics            = ["map", "map50"]
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DentaFDI Kids — Rule engine
+# Status: OPERATIONAL (pure rules, no training needed)
+# ──────────────────────────────────────────────────────────────────────────────
+[modules.dentafdi]
+enabled            = true
+architecture       = "rules_fdi_v1"
+strategy           = "rules"
+config             = ""
+authorized_dataset = true
+blocked_reason     = ""
+checkpoint_dir     = ""
+metrics            = ["fdi_candidate_coverage"]
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DentaGrowth — Rule engine
+# Status: OPERATIONAL (pure rules, no training needed)
+# ──────────────────────────────────────────────────────────────────────────────
+[modules.dentagrowth]
+enabled            = true
+architecture       = "rules_growth_v1"
+strategy           = "rules"
+config             = ""
+authorized_dataset = true
+blocked_reason     = ""
+checkpoint_dir     = ""
+metrics            = ["event_coverage"]
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DentaDepth — Depth Anything V2 Small
+# Status: OPERATIONAL — weights downloaded (~94.6 MB), inference 499ms/209 MiB CUDA
+# ──────────────────────────────────────────────────────────────────────────────
+[modules.dentadepth]
+enabled            = true
+architecture       = "depth_anything_v2_small"
+strategy           = "pretrained_inference"
+config             = ""
+weights_path       = "weights/depth_anything_v2_small"
+authorized_dataset = true
+blocked_reason     = ""
+checkpoint_dir     = "runs/dentadepth"
+metrics            = ["relative_depth_rmse"]

@@ -1,0 +1,27 @@
+run_id          = "iop-v2-imagenet"
+seed            = 42
+dataset         = "coco"
+root            = "data/processed/iop_v1/images"
+train           = "data/processed/iop_v1/train.json"
+validation      = "data/processed/iop_v1/validation.json"
+test            = "data/processed/iop_v1/test.json"
+
+resolution      = 800
+batch_size      = 1
+epochs          = 1000
+max_steps       = 10000
+
+learning_rate   = 0.0005
+weight_decay    = 0.0005
+device          = "cuda"
+workers         = 0
+amp             = true
+initialization  = "imagenet"
+weights         = ""
+checkpoint_every = 50
+output          = "D:/DentaIA-runs"
+
+# Early stopping: patience=50 epoch-end checkpoints (each epoch=15 steps, patience≈750 steps)
+early_stop_patience   = 50
+early_stop_metric     = "mask_ap50"
+early_stop_min_delta  = 0.001

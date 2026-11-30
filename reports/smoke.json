@@ -1,0 +1,20 @@
+{
+  "forward": true,
+  "backward": true,
+  "optimizer_step": true,
+  "inference": true,
+  "step": 1,
+  "initialization": "random",
+  "synthetic": true,
+  "losses": {
+    "loss_classifier": 0.820080041885376,
+    "loss_box_reg": 0.02972465008497238,
+    "loss_mask": 4.826447486877441,
+    "loss_objectness": 0.7358865737915039,
+    "loss_rpn_box_reg": 0.06490892171859741
+  },
+  "predicted_masks": 3,
+  "peak_allocated_mib": 541.9560546875,
+  "peak_reserved_mib": 556.0,
+  "checkpoint_reload": true
+}

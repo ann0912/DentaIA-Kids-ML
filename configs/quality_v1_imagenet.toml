@@ -1,0 +1,20 @@
+run_id          = "quality-v1-imagenet"
+seed            = 42
+train           = "data/processed/quality_v1/train.json"
+validation      = "data/processed/quality_v1/validation.json"
+test            = "data/processed/quality_v1/test.json"
+
+resolution      = 224
+batch_size      = 16
+epochs          = 30
+learning_rate   = 0.0003
+weight_decay    = 0.0001
+device          = "cuda"
+amp             = true
+initialization  = "imagenet"
+checkpoint_every = 5
+output          = "D:/DentaIA-runs"
+
+early_stop_patience   = 5
+early_stop_metric     = "f1"
+early_stop_min_delta  = 0.001

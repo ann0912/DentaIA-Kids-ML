@@ -1,0 +1,83 @@
+# ── Virtual environment ──────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── IDE / editors ────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── Python cache ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# ── Environment files ─────────────────────────────────────────────────────────
+# .env.example is the only env file allowed in the repo (template only, no secrets)
+.env
+.env.*
+!.env.example
+
+# ── Secrets / certificates ────────────────────────────────────────────────────
+*.pem
+*.key
+*.pfx
+*.p12
+
+# ── Datasets ──────────────────────────────────────────────────────────────────
+# IOP-Compass, dental_lesion_dataset, Zenodo X-rays, etc.
+# CC BY-NC-SA 4.0 or unverified license — not for redistribution
+data/*
+!data/.gitkeep
+
+# ── Experiment outputs, run artifacts, images ─────────────────────────────────
+# Checkpoint files, pipeline output images, benchmark results with absolute paths
+runs/*
+!runs/.gitkeep
+
+# ── Training logs ─────────────────────────────────────────────────────────────
+logs/*
+!logs/.gitkeep
+
+# ── Model weights ─────────────────────────────────────────────────────────────
+# Depth Anything V2 Small (~94 MB safetensors) and any future downloads
+weights/*
+!weights/.gitkeep
+
+# ── Binary weight formats ─────────────────────────────────────────────────────
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.bin
+*.pkl
+*.h5
+
+# ── Archives ──────────────────────────────────────────────────────────────────
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.7z
+*.rar
+
+# ── Log files ─────────────────────────────────────────────────────────────────
+*.log
+
+# ── Large numpy/scipy arrays ──────────────────────────────────────────────────
+*.npy
+*.npz
+
+# ── Clinical / patient images ─────────────────────────────────────────────────
+# IOP-Compass photographs are CC BY-NC-SA 4.0 — not for redistribution
+# Pipeline output images belong in runs/ (already excluded above)
+*.dcm
+*.dicom
